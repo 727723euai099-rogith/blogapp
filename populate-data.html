@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Populate Sample Data</title>
+</head>
+<body>
+    <h1>Populate Sample Data</h1>
+    <button onclick="createUsersAndBlogs()">Create Users & Sample Blogs</button>
+    <div id="result"></div>
+
+    <script>
+        async function createUsersAndBlogs() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Creating users and sample data...';
+            
+            try {
+                // Create users first
+                await fetch('http://localhost:8081/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'adminpass',
+                        userType: 'admin'
+                    })
+                });
+                
+                await fetch('http://localhost:8081/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'user',
+                        password: 'password',
+                        userType: 'user'
+                    })
+                });
+                
+                // Create sample blogs
+                const sampleBlogs = [
+                    {
+                        title: "Welcome to InkFlow",
+                        contentMarkdown: "# Welcome to InkFlow\n\nThis is your first blog post! InkFlow is a modern blogging platform where you can:\n\n- Write beautiful posts with Markdown\n- Engage with readers through comments\n- Build a community around your content\n\n## Getting Started\n\nTo create a new post, simply click the **New Post** button and start writing. You can use Markdown formatting to make your posts look great.\n\n**Happy blogging!**",
+                        author: "Admin"
+                    },
+                    {
+                        title: "The Power of Markdown",
+                        contentMarkdown: "# The Power of Markdown\n\nMarkdown is a lightweight markup language that makes writing for the web easy and intuitive.\n\n## Why Use Markdown?\n\n- **Simple syntax** - Easy to learn and use\n- **Readable** - Plain text that's human-readable\n- **Portable** - Works everywhere\n- **Fast** - Quick to write and edit\n\n### Basic Syntax\n\nHere are some basic Markdown elements:\n\n- *Italic text*\n- **Bold text**\n- `Code snippets`\n- [Links](https://example.com)\n\n> Blockquotes are great for highlighting important information.\n\nTry it out in your next post!",
+                        author: "John Doe"
+                    },
+                    {
+                        title: "Building Communities Through Blogging",
+                        contentMarkdown: "# Building Communities Through Blogging\n\nBlogging isn't just about writing - it's about building connections and fostering communities.\n\n## The Social Aspect\n\nWhen you blog, you're not just sharing information. You're:\n\n1. Starting conversations\n2. Sharing experiences\n3. Building relationships\n4. Creating value for others\n\n## Engagement Tips\n\n- **Ask questions** at the end of your posts\n- **Respond to comments** promptly\n- **Share personal stories** to connect with readers\n- **Be authentic** in your writing voice\n\n### The Comment System\n\nOur comment system allows readers to engage directly with your content. This creates a feedback loop that benefits both writers and readers.\n\nWhat topics would you like to see covered next?",
+                        author: "Jane Smith"
+                    }
+                ];
+                
+                const adminAuth = btoa('admin:adminpass');
+                const blogResults = [];
+                
+                for (const blog of sampleBlogs) {
+                    const response = await fetch('http://localhost:8081/api/blogs', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Basic ${adminAuth}`
+                        },
+                        body: JSON.stringify(blog)
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        blogResults.push(result);
+                        
+                        // Add some comments to each blog
+                        const comments = [
+                            { author: "Alice", content: "Great post! Very informative." },
+                            { author: "Bob", content: "Thanks for sharing this. Looking forward to more content." },
+                            { author: "Charlie", content: "This really helped me understand the topic better." }
+                        ];
+                        
+                        for (const comment of comments) {
+                            await fetch(`http://localhost:8081/api/blogs/${result.id}/comments`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Basic ${btoa('user:password')}`
+                                },
+                                body: JSON.stringify(comment)
+                            });
+                        }
+                    }
+                }
+                
+                resultDiv.innerHTML = `
+                    <h3>Success!</h3>
+                    <p>Created ${blogResults.length} blog posts with comments</p>
+                    <p><strong>Login credentials:</strong></p>
+                    <p>Admin: admin / adminpass</p>
+                    <p>User: user / password</p>
+                    <p><strong>Refresh your frontend to see the data!</strong></p>
+                `;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Users</title>
+</head>
+<body>
+    <h1>Debug Registered Users</h1>
+    <button onclick="checkUsers()">Check Users</button>
+    <button onclick="testLogin()">Test Login</button>
+    <div id="result"></div>
+
+    <script>
+        async function checkUsers() {
+            const result = document.getElementById('result');
+            
+            try {
+                const response = await fetch('http://localhost:8081/api/users/debug');
+                const data = await response.json();
+                
+                result.innerHTML = '<h3>Registered Users:</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                result.innerHTML = '<p style="color: red;">Error: ' + error.message + '</p>';
+            }
+        }
+
+        async function testLogin() {
+            const username = prompt('Enter username:');
+            const password = prompt('Enter password:');
+            
+            if (!username || !password) return;
+            
+            const result = document.getElementById('result');
+            
+            try {
+                const response = await fetch('http://localhost:8081/api/blogs?page=0&size=1', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Basic ' + btoa(username + ':' + password),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    result.innerHTML = '<p style="color: green;">✅ Login successful for: ' + username + '</p>';
+                } else {
+                    result.innerHTML = '<p style="color: red;">❌ Login failed: ' + response.status + '</p>';
+                }
+            } catch (error) {
+                result.innerHTML = '<p style="color: red;">❌ Network error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>

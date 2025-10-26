@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Registration</title>
+</head>
+<body>
+    <h1>Test Registration API</h1>
+    <button onclick="testRegistration()">Test Admin Registration</button>
+    <div id="result"></div>
+
+    <script>
+        async function testRegistration() {
+            const result = document.getElementById('result');
+            
+            try {
+                const response = await fetch('http://localhost:8081/api/users/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'testadmin',
+                        password: 'testpass',
+                        userType: 'admin'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = '<p style="color: green;">✅ Registration successful!</p><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                } else {
+                    result.innerHTML = '<p style="color: red;">❌ Registration failed: ' + response.status + '</p><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                }
+            } catch (error) {
+                result.innerHTML = '<p style="color: red;">❌ Network error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>

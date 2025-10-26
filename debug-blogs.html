@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Blogs API</title>
+</head>
+<body>
+    <h1>Debug Blogs API Response</h1>
+    <button onclick="testAllSizes()">Test Different Page Sizes</button>
+    <div id="result"></div>
+
+    <script>
+        async function testAllSizes() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Testing different page sizes...';
+            
+            const auth = 'Basic ' + btoa('admin:adminpass');
+            const results = [];
+            
+            try {
+                // Test different page sizes
+                for (const size of [10, 50, 100, 1000]) {
+                    const response = await fetch(`http://localhost:8081/api/blogs?page=0&size=${size}`, {
+                        headers: { 'Authorization': auth }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        results.push({
+                            size: size,
+                            totalElements: data.totalElements,
+                            totalPages: data.totalPages,
+                            numberOfElements: data.numberOfElements,
+                            contentLength: data.content ? data.content.length : 'No content array',
+                            isLast: data.last,
+                            pageNumber: data.number
+                        });
+                    }
+                }
+                
+                // Also test without pagination
+                const noPagResponse = await fetch('http://localhost:8081/api/blogs', {
+                    headers: { 'Authorization': auth }
+                });
+                
+                if (noPagResponse.ok) {
+                    const noPagData = await noPagResponse.json();
+                    results.push({
+                        size: 'No pagination',
+                        response: noPagData,
+                        isArray: Array.isArray(noPagData),
+                        length: Array.isArray(noPagData) ? noPagData.length : 'Not array'
+                    });
+                }
+                
+                resultDiv.innerHTML = `
+                    <h3>Results:</h3>
+                    <pre>${JSON.stringify(results, null, 2)}</pre>
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

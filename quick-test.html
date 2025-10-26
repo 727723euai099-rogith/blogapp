@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Blog Test</title>
+</head>
+<body>
+    <h1>Quick Blog Test</h1>
+    <button onclick="testBlogs()">Test Blog Endpoints</button>
+    <div id="result"></div>
+
+    <script>
+        async function testBlogs() {
+            const result = document.getElementById('result');
+            const auth = btoa('admin:adminpass');
+            
+            try {
+                // Test paginated endpoint
+                const paginatedResponse = await fetch('http://localhost:8081/api/blogs?page=0&size=50', {
+                    headers: { 'Authorization': `Basic ${auth}` }
+                });
+                
+                if (paginatedResponse.ok) {
+                    const paginatedData = await paginatedResponse.json();
+                    
+                    result.innerHTML = `
+                        <h3>Paginated Endpoint Results:</h3>
+                        <p><strong>Total Elements:</strong> ${paginatedData.totalElements}</p>
+                        <p><strong>Number of Elements:</strong> ${paginatedData.numberOfElements}</p>
+                        <p><strong>Content Length:</strong> ${paginatedData.content?.length || 0}</p>
+                        <p><strong>Is Last Page:</strong> ${paginatedData.last}</p>
+                        <h4>Blog Titles:</h4>
+                        <ul>
+                            ${(paginatedData.content || []).map(blog => `<li>${blog.title} (ID: ${blog.id})</li>`).join('')}
+                        </ul>
+                        <h4>Raw Response:</h4>
+                        <pre>${JSON.stringify(paginatedData, null, 2)}</pre>
+                    `;
+                } else {
+                    result.innerHTML = `<p>Error: ${paginatedResponse.status} - ${paginatedResponse.statusText}</p>`;
+                }
+                
+            } catch (error) {
+                result.innerHTML = `<p>Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

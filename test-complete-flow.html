@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Complete Flow</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .step { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; }
+        .error { background-color: #f8d7da; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>InkFlow Complete Flow Test</h1>
+    
+    <div id="step1" class="step">
+        <h3>Step 1: Create Users</h3>
+        <button onclick="createUsers()">Create Default Users</button>
+        <div id="users-result"></div>
+    </div>
+    
+    <div id="step2" class="step">
+        <h3>Step 2: Create Sample Blog</h3>
+        <button onclick="createBlog()">Create Sample Blog</button>
+        <div id="blog-result"></div>
+    </div>
+    
+    <div id="step3" class="step">
+        <h3>Step 3: Fetch Blogs</h3>
+        <button onclick="fetchBlogs()">Fetch All Blogs</button>
+        <div id="fetch-result"></div>
+    </div>
+    
+    <div id="step4" class="step">
+        <h3>Step 4: Add Comment</h3>
+        <input type="number" id="blogId" placeholder="Blog ID" value="1">
+        <button onclick="addComment()">Add Comment</button>
+        <div id="comment-result"></div>
+    </div>
+
+    <script>
+        async function createUsers() {
+            const resultDiv = document.getElementById('users-result');
+            try {
+                const adminResponse = await fetch('http://localhost:8081/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'admin', password: 'adminpass', userType: 'admin' })
+                });
+                
+                const userResponse = await fetch('http://localhost:8081/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'user', password: 'password', userType: 'user' })
+                });
+                
+                document.getElementById('step1').className = 'step success';
+                resultDiv.innerHTML = '✅ Users created successfully!';
+            } catch (error) {
+                document.getElementById('step1').className = 'step error';
+                resultDiv.innerHTML = '❌ Error: ' + error.message;
+            }
+        }
+        
+        async function createBlog() {
+            const resultDiv = document.getElementById('blog-result');
+            try {
+                const response = await fetch('http://localhost:8081/api/blogs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Basic ' + btoa('admin:adminpass')
+                    },
+                    body: JSON.stringify({
+                        title: 'Test Blog Post',
+                        contentMarkdown: '# Test Post\n\nThis is a test blog post to verify the system is working correctly.\n\n- Feature 1\n- Feature 2\n- Feature 3',
+                        author: 'Test Author'
+                    })
+                });
+                
+                const blog = await response.json();
+                document.getElementById('step2').className = 'step success';
+                resultDiv.innerHTML = `✅ Blog created! ID: ${blog.id}`;
+            } catch (error) {
+                document.getElementById('step2').className = 'step error';
+                resultDiv.innerHTML = '❌ Error: ' + error.message;
+            }
+        }
+        
+        async function fetchBlogs() {
+            const resultDiv = document.getElementById('fetch-result');
+            try {
+                const response = await fetch('http://localhost:8081/api/blogs?page=0&size=10', {
+                    headers: {
+                        'Authorization': 'Basic ' + btoa('user:password')
+                    }
+                });
+                
+                const data = await response.json();
+                const blogs = data.content || data;
+                document.getElementById('step3').className = 'step success';
+                resultDiv.innerHTML = `✅ Found ${blogs.length} blogs: ${blogs.map(b => b.title).join(', ')}`;
+            } catch (error) {
+                document.getElementById('step3').className = 'step error';
+                resultDiv.innerHTML = '❌ Error: ' + error.message;
+            }
+        }
+        
+        async function addComment() {
+            const resultDiv = document.getElementById('comment-result');
+            const blogId = document.getElementById('blogId').value;
+            try {
+                const response = await fetch(`http://localhost:8081/api/blogs/${blogId}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Basic ' + btoa('user:password')
+                    },
+                    body: JSON.stringify({
+                        author: 'Test Commenter',
+                        content: 'This is a test comment to verify the commenting system works!'
+                    })
+                });
+                
+                const comment = await response.json();
+                document.getElementById('step4').className = 'step success';
+                resultDiv.innerHTML = `✅ Comment added! ID: ${comment.id}`;
+            } catch (error) {
+                document.getElementById('step4').className = 'step error';
+                resultDiv.innerHTML = '❌ Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

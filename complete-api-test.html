@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complete API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 15px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        pre { background: #f8f9fa; padding: 10px; overflow-x: auto; font-size: 12px; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .loading { opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <h1>Complete API Test Suite</h1>
+    
+    <button onclick="runAllTests()">🚀 Run All Tests</button>
+    <button onclick="clearResults()">🗑️ Clear Results</button>
+    
+    <div id="results"></div>
+
+    <script>
+        const auth = btoa('admin:adminpass');
+        const baseUrl = 'http://localhost:8081';
+        
+        async function runAllTests() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<h2>🔄 Running Tests...</h2>';
+            
+            const tests = [
+                { name: '1️⃣ Test Connection', fn: testConnection },
+                { name: '2️⃣ Test Blogs API (Large Page)', fn: testBlogsLargePage },
+                { name: '3️⃣ Test All Endpoints', fn: testAllEndpoints },
+                { name: '4️⃣ Test Comments for Each Blog', fn: testCommentsForBlogs },
+                { name: '5️⃣ Test Reports API', fn: testReports },
+                { name: '6️⃣ Create Test Blog', fn: createTestBlog },
+                { name: '7️⃣ Add Test Comment', fn: addTestComment },
+                { name: '8️⃣ Final Data Count', fn: getFinalCounts }
+            ];
+            
+            for (const test of tests) {
+                try {
+                    const result = await test.fn();
+                    addResult(test.name, result, true);
+                } catch (error) {
+                    addResult(test.name, error.message, false);
+                }
+            }
+        }
+        
+        async function testConnection() {
+            const response = await fetch(`${baseUrl}/api/blogs?page=0&size=1`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Connection failed: ${response.status}`);
+            }
+            
+            return '✅ Backend connection successful';
+        }
+        
+        async function testBlogsLargePage() {
+            const response = await fetch(`${baseUrl}/api/blogs?page=0&size=10000`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Blogs API failed: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            const blogs = data.content || data || [];
+            
+            return `✅ Blogs API: Found ${blogs.length} blogs (Total: ${data.totalElements || 'N/A'})\\n${blogs.map(b => `- ${b.title} (ID: ${b.id})`).join('\\n')}`;
+        }
+        
+        async function testAllEndpoints() {
+            const endpoints = [
+                '/api/blogs',
+                '/api/users/debug',
+                '/api/reports'
+            ];
+            
+            const results = [];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${baseUrl}${endpoint}`, {
+                        headers: { 'Authorization': `Basic ${auth}` }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        const count = Array.isArray(data) ? data.length : (data.content?.length || Object.keys(data).length);
+                        results.push(`${endpoint}: ✅ (${count} items)`);
+                    } else {
+                        results.push(`${endpoint}: ❌ (${response.status})`);
+                    }
+                } catch (error) {
+                    results.push(`${endpoint}: ❌ (${error.message})`);
+                }
+            }
+            
+            return results.join('\\n');
+        }
+        
+        async function testCommentsForBlogs() {
+            // First get all blogs
+            const blogsResponse = await fetch(`${baseUrl}/api/blogs?page=0&size=10000`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!blogsResponse.ok) {
+                throw new Error('Failed to fetch blogs for comment test');
+            }
+            
+            const blogsData = await blogsResponse.json();
+            const blogs = blogsData.content || blogsData || [];
+            
+            const commentResults = [];
+            let totalComments = 0;
+            
+            for (const blog of blogs) {
+                try {
+                    const commentsResponse = await fetch(`${baseUrl}/api/blogs/${blog.id}/comments`, {
+                        headers: { 'Authorization': `Basic ${auth}` }
+                    });
+                    
+                    if (commentsResponse.ok) {
+                        const comments = await commentsResponse.json() || [];
+                        totalComments += comments.length;
+                        commentResults.push(`Blog "${blog.title}": ${comments.length} comments`);
+                    } else {
+                        commentResults.push(`Blog "${blog.title}": Failed (${commentsResponse.status})`);
+                    }
+                } catch (error) {
+                    commentResults.push(`Blog "${blog.title}": Error (${error.message})`);
+                }
+            }
+            
+            return `✅ Comments Test: ${totalComments} total comments across ${blogs.length} blogs\\n${commentResults.join('\\n')}`;
+        }
+        
+        async function testReports() {
+            const response = await fetch(`${baseUrl}/api/reports`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (response.ok) {
+                const reports = await response.json() || [];
+                return `✅ Reports API: Found ${reports.length} reports`;
+            } else if (response.status === 404) {
+                return `⚠️ Reports API: Endpoint not found (${response.status})`;
+            } else {
+                throw new Error(`Reports API failed: ${response.status}`);
+            }
+        }
+        
+        async function createTestBlog() {
+            const testBlog = {
+                title: `Test Blog ${Date.now()}`,
+                contentMarkdown: '# Test Content\\n\\nThis is a test blog created by API test.',
+                author: 'API Tester'
+            };
+            
+            const response = await fetch(`${baseUrl}/api/blogs`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Basic ${auth}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(testBlog)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Failed to create blog: ${response.status}`);
+            }
+            
+            const created = await response.json();
+            return `✅ Created test blog with ID: ${created.id}`;
+        }
+        
+        async function addTestComment() {
+            // Get the first blog to add comment to
+            const blogsResponse = await fetch(`${baseUrl}/api/blogs?page=0&size=1`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!blogsResponse.ok) {
+                throw new Error('No blogs found to add comment');
+            }
+            
+            const blogsData = await blogsResponse.json();
+            const blogs = blogsData.content || blogsData || [];
+            
+            if (blogs.length === 0) {
+                throw new Error('No blogs available for comment test');
+            }
+            
+            const testComment = {
+                author: 'API Tester',
+                content: `Test comment added at ${new Date().toISOString()}`
+            };
+            
+            const response = await fetch(`${baseUrl}/api/blogs/${blogs[0].id}/comments`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Basic ${auth}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(testComment)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Failed to add comment: ${response.status}`);
+            }
+            
+            const created = await response.json();
+            return `✅ Added test comment to blog "${blogs[0].title}"`;
+        }
+        
+        async function getFinalCounts() {
+            const results = [];
+            
+            // Count blogs
+            const blogsResponse = await fetch(`${baseUrl}/api/blogs?page=0&size=10000`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (blogsResponse.ok) {
+                const blogsData = await blogsResponse.json();
+                const blogs = blogsData.content || blogsData || [];
+                results.push(`📝 Total Blogs: ${blogs.length}`);
+                
+                // Count all comments
+                let totalComments = 0;
+                for (const blog of blogs) {
+                    try {
+                        const commentsResponse = await fetch(`${baseUrl}/api/blogs/${blog.id}/comments`, {
+                            headers: { 'Authorization': `Basic ${auth}` }
+                        });
+                        if (commentsResponse.ok) {
+                            const comments = await commentsResponse.json() || [];
+                            totalComments += comments.length;
+                        }
+                    } catch (error) {
+                        // Skip failed comment fetches
+                    }
+                }
+                results.push(`💬 Total Comments: ${totalComments}`);
+            }
+            
+            // Count reports
+            try {
+                const reportsResponse = await fetch(`${baseUrl}/api/reports`, {
+                    headers: { 'Authorization': `Basic ${auth}` }
+                });
+                if (reportsResponse.ok) {
+                    const reports = await reportsResponse.json() || [];
+                    results.push(`⚠️ Total Reports: ${reports.length}`);
+                }
+            } catch (error) {
+                results.push(`⚠️ Reports: Not available`);
+            }
+            
+            return results.join('\\n');
+        }
+        
+        function addResult(testName, result, success) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test ${success ? 'success' : 'error'}`;
+            div.innerHTML = `
+                <h3>${testName}</h3>
+                <pre>${result}</pre>
+            `;
+            results.appendChild(div);
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

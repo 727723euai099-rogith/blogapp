@@ -1,0 +1,60 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2025-10-16T23:53:20.100+05:30  INFO 6088 --- [blogapp] [           main] com.example.blogapp.BlogappApplication   : Starting BlogappApplication v0.0.1-SNAPSHOT using Java 25 with PID 6088 (E:\blogapp\target\blogapp-0.0.1-SNAPSHOT.jar started by Admin in E:\blogapp)
+2025-10-16T23:53:20.133+05:30  INFO 6088 --- [blogapp] [           main] com.example.blogapp.BlogappApplication   : The following 1 profile is active: "mysql"
+2025-10-16T23:53:21.160+05:30  INFO 6088 --- [blogapp] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-10-16T23:53:21.275+05:30  INFO 6088 --- [blogapp] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 70 ms. Found 4 JPA repository interfaces.
+2025-10-16T23:53:22.185+05:30  INFO 6088 --- [blogapp] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2025-10-16T23:53:22.207+05:30  INFO 6088 --- [blogapp] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-10-16T23:53:22.291+05:30  INFO 6088 --- [blogapp] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2025-10-16T23:53:22.343+05:30  INFO 6088 --- [blogapp] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-10-16T23:53:22.345+05:30  INFO 6088 --- [blogapp] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 2104 ms
+2025-10-16T23:53:22.627+05:30  INFO 6088 --- [blogapp] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-10-16T23:53:22.724+05:30  INFO 6088 --- [blogapp] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.29.Final
+2025-10-16T23:53:22.781+05:30  INFO 6088 --- [blogapp] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2025-10-16T23:53:23.219+05:30  INFO 6088 --- [blogapp] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-10-16T23:53:23.264+05:30  INFO 6088 --- [blogapp] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-10-16T23:53:23.604+05:30  INFO 6088 --- [blogapp] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@708dfe10
+2025-10-16T23:53:23.607+05:30  INFO 6088 --- [blogapp] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-10-16T23:53:23.719+05:30  INFO 6088 --- [blogapp] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.43
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2025-10-16T23:53:25.004+05:30  INFO 6088 --- [blogapp] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-10-16T23:53:25.117+05:30  INFO 6088 --- [blogapp] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-10-16T23:53:25.943+05:30  WARN 6088 --- [blogapp] [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-10-16T23:53:26.008+05:30  INFO 6088 --- [blogapp] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name users
+2025-10-16T23:53:26.717+05:30  INFO 6088 --- [blogapp] [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:mysql://localhost:3306/blogdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
+2025-10-16T23:53:26.862+05:30  WARN 6088 --- [blogapp] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2025-10-16T23:53:26.883+05:30  INFO 6088 --- [blogapp] [           main] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-10-16T23:53:26.885+05:30  INFO 6088 --- [blogapp] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-10-16T23:53:26.904+05:30  INFO 6088 --- [blogapp] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2025-10-16T23:53:26.924+05:30  INFO 6088 --- [blogapp] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2025-10-16T23:53:26.950+05:30 ERROR 6088 --- [blogapp] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8080 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+

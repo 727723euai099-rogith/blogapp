@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complete API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; }
+        .error { background-color: #f8d7da; }
+        pre { background: #f8f9fa; padding: 10px; overflow-x: auto; }
+        button { padding: 10px 15px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Complete API Test</h1>
+    
+    <button onclick="runAllTests()">Run All Tests</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="results"></div>
+
+    <script>
+        const auth = btoa('admin:adminpass');
+        const baseUrl = 'http://localhost:8081';
+        
+        async function runAllTests() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<h2>Running Tests...</h2>';
+            
+            const tests = [
+                { name: 'Test 1: Basic Connection', fn: testConnection },
+                { name: 'Test 2: Create Blog', fn: testCreateBlog },
+                { name: 'Test 3: Fetch All Blogs (No Pagination)', fn: testFetchAllBlogs },
+                { name: 'Test 4: Fetch Blogs (Page 0, Size 10)', fn: testFetchBlogsPage },
+                { name: 'Test 5: Fetch Blogs (Page 0, Size 100)', fn: testFetchBlogsLarge },
+                { name: 'Test 6: Count Total Blogs', fn: testCountBlogs },
+                { name: 'Test 7: Test Different Auth', fn: testDifferentAuth }
+            ];
+            
+            for (const test of tests) {
+                try {
+                    const result = await test.fn();
+                    addResult(test.name, result, true);
+                } catch (error) {
+                    addResult(test.name, error.message, false);
+                }
+            }
+        }
+        
+        async function testConnection() {
+            const response = await fetch(`${baseUrl}/api/blogs?page=0&size=1`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            return `✅ Connection successful (${response.status})`;
+        }
+        
+        async function testCreateBlog() {
+            const blog = {
+                title: `Test Blog ${Date.now()}`,
+                contentMarkdown: '# Test Content\n\nThis is a test blog post.',
+                author: 'Test Author'
+            };
+            
+            const response = await fetch(`${baseUrl}/api/blogs`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Basic ${auth}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(blog)
+            });
+            
+            if (!response.ok) {
+                throw new Error(`Failed to create blog: ${response.status}`);
+            }
+            
+            const created = await response.json();
+            return `✅ Blog created with ID: ${created.id}`;
+        }
+        
+        async function testFetchAllBlogs() {
+            const response = await fetch(`${baseUrl}/api/blogs`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.content) {
+                return `✅ Paginated response: ${data.content.length} blogs, Total: ${data.totalElements}`;
+            } else if (Array.isArray(data)) {
+                return `✅ Array response: ${data.length} blogs`;
+            } else {
+                return `❓ Unknown response format: ${JSON.stringify(data).substring(0, 100)}...`;
+            }
+        }
+        
+        async function testFetchBlogsPage() {
+            const response = await fetch(`${baseUrl}/api/blogs?page=0&size=10`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            return `✅ Page 0, Size 10: Found ${data.content?.length || data.length || 0} blogs. Total: ${data.totalElements || 'N/A'}`;
+        }
+        
+        async function testFetchBlogsLarge() {
+            const response = await fetch(`${baseUrl}/api/blogs?page=0&size=100`, {
+                headers: { 'Authorization': `Basic ${auth}` }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            return `✅ Page 0, Size 100: Found ${data.content?.length || data.length || 0} blogs. Total: ${data.totalElements || 'N/A'}`;
+        }
+        
+        async function testCountBlogs() {
+            // Test multiple page sizes to see if there's a pagination issue
+            const sizes = [1, 5, 10, 50, 100];
+            const results = [];
+            
+            for (const size of sizes) {
+                const response = await fetch(`${baseUrl}/api/blogs?page=0&size=${size}`, {
+                    headers: { 'Authorization': `Basic ${auth}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.push(`Size ${size}: ${data.content?.length || data.length || 0} blogs`);
+                }
+            }
+            
+            return `✅ Different page sizes:\n${results.join('\n')}`;
+        }
+        
+        async function testDifferentAuth() {
+            const userAuth = btoa('user:password');
+            const response = await fetch(`${baseUrl}/api/blogs?page=0&size=10`, {
+                headers: { 'Authorization': `Basic ${userAuth}` }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`User auth failed: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            return `✅ User auth works: ${data.content?.length || data.length || 0} blogs visible`;
+        }
+        
+        function addResult(testName, result, success) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test ${success ? 'success' : 'error'}`;
+            div.innerHTML = `
+                <h3>${testName}</h3>
+                <pre>${result}</pre>
+            `;
+            results.appendChild(div);
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+    </script>
+</body>
+</html>

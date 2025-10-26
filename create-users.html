@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Default Users</title>
+</head>
+<body>
+    <h1>Create Default Users</h1>
+    <button onclick="createUsers()">Create Default Users</button>
+    <div id="result"></div>
+
+    <script>
+        async function createUsers() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Creating users...';
+            
+            try {
+                // Create admin user
+                const adminResponse = await fetch('http://localhost:8081/api/users/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'adminpass',
+                        userType: 'admin'
+                    })
+                });
+                
+                // Create regular user
+                const userResponse = await fetch('http://localhost:8081/api/users/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'user',
+                        password: 'password',
+                        userType: 'user'
+                    })
+                });
+                
+                const adminResult = await adminResponse.json();
+                const userResult = await userResponse.json();
+                
+                resultDiv.innerHTML = `
+                    <h3>Results:</h3>
+                    <p>Admin user: ${JSON.stringify(adminResult)}</p>
+                    <p>Regular user: ${JSON.stringify(userResult)}</p>
+                    <p><strong>Default credentials:</strong></p>
+                    <p>Admin: admin / adminpass</p>
+                    <p>User: user / password</p>
+                `;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = 'Error creating users: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
